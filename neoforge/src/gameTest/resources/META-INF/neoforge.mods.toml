@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="LicenseRef-Code-Repository-General-License-v1.2"
+[[mods]]
+modId="onekeyminer_tests"
+version="1"
+displayName="OneKeyMiner GameTests"

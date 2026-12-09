@@ -73,7 +73,7 @@ public class NeoForgeKeyBindings {
         event.registerAbove(
                 VanillaGuiLayers.HOTBAR,
                 Identifier.fromNamespaceAndPath(OneKeyMiner.MOD_ID, "chain_preview"),
-                (guiGraphics, deltaTracker) -> ChainPreviewHud.render(guiGraphics)
+                ChainPreviewHud::render
         );
     }
 

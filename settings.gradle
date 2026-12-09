@@ -59,6 +59,12 @@ def loadVersionProperties() {
 }
 loadVersionProperties()
 
+// Allow testing an upstream Forge build before including it in releases.
+if (mc_ver == '26.4' && !gradle.ext.has('forge_loader') && providers.gradleProperty('forge26_4_version').isPresent()) {
+    gradle.ext.forge_loader = providers.gradleProperty('forge26_4_version').get()
+    gradle.ext.builds_for += ',forge'
+}
+
 include('common')
 ((String) gradle.builds_for)
         .split(",")

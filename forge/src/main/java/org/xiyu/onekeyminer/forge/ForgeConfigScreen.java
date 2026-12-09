@@ -356,8 +356,8 @@ public class ForgeConfigScreen {
         }
         
         @Override
-        public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-            super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics) {
+            super.extractRenderState(guiGraphics);
             guiGraphics.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFF);
             if (!serverSettingsEditable) {
                 guiGraphics.centeredText(

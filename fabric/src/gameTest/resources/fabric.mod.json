@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "onekeyminer_tests",
+  "version": "1",
+  "name": "OneKeyMiner GameTests",
+  "environment": "server",
+  "entrypoints": {
+    "fabric-gametest": ["org.xiyu.onekeyminer.fabric.gametest.FabricMiningGameTests"]
+  },
+  "depends": {"onekeyminer": "*", "fabric-gametest-api-v1": "*"}
+}

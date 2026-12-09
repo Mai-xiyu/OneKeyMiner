@@ -40,10 +40,6 @@ dependencies {
     compileOnly(project(":common"))
 }
 
-processResources {
-    from project(":common").sourceSets.main.resources
-}
-
-tasks.named("compileJava", JavaCompile).configure {
-    source(project(":common").sourceSets.main.allSource)
-}
+// Include shared code and assets even when a loader is built on its own.
+sourceSets.main.java.srcDir(rootProject.file('common/src/main/java'))
+sourceSets.main.resources.srcDir(rootProject.file('common/src/main/resources'))

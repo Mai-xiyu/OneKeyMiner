@@ -1,17 +1,17 @@
-# OneKeyMiner 26.3 API Reference
+# OneKeyMiner 26.4 API Reference
 
-This document describes the public API shipped by OneKeyMiner `1.6.9` for
-Minecraft `26.3`.
+This document describes the public API in the development branch of OneKeyMiner `1.7.0` for
+Minecraft `26.4`.
 
-## Supported environment
+## Target environment
 
 | Component | Version |
 |---|---|
 | Java | 25 |
-| Fabric Loader | 0.19.5 |
-| Fabric API | 0.161.0+26.3 |
-| Forge | 66.0.0 |
-| NeoForge | 26.3.0.6-beta |
+| Fabric Loader | 0.20.1 |
+| Fabric API | 0.169.2+26.4 |
+| Forge | Awaiting a 26.4 build |
+| NeoForge | 26.4.0.0-beta |
 
 OneKeyMiner does not currently publish a documented Maven repository or stable
 Maven coordinate. Do not copy coordinates from old examples. Compile an add-on
@@ -21,9 +21,9 @@ against the platform JAR that it will run with.
 
 Copy one production JAR into your add-on project's `libs/` directory:
 
-- `onekeyminer-fabric-1.6.9-26.3.jar`
-- `onekeyminer-forge-1.6.9-26.3.jar`
-- `onekeyminer-neoforge-1.6.9-26.3.jar`
+- `onekeyminer-fabric-1.7.0-26.4.jar`
+- `onekeyminer-forge-1.7.0-26.4.jar` (pending a compatible Forge build)
+- `onekeyminer-neoforge-1.7.0-26.4.jar`
 
 There is intentionally no Forgix/universal API artifact. Public signatures
 contain Minecraft types whose runtime mappings differ by loader, so add-ons
@@ -36,7 +36,7 @@ Fabric Loom:
 
 ```groovy
 dependencies {
-    modCompileOnly files("libs/onekeyminer-fabric-1.6.9-26.3.jar")
+    modCompileOnly files("libs/onekeyminer-fabric-1.7.0-26.4.jar")
 }
 ```
 
@@ -44,7 +44,7 @@ ForgeGradle:
 
 ```groovy
 dependencies {
-    compileOnly fg.deobf(files("libs/onekeyminer-forge-1.6.9-26.3.jar"))
+    compileOnly fg.deobf(files("libs/onekeyminer-forge-1.7.0-26.4.jar"))
 }
 ```
 
@@ -52,7 +52,7 @@ NeoGradle or ModDevGradle:
 
 ```groovy
 dependencies {
-    compileOnly files("libs/onekeyminer-neoforge-1.6.9-26.3.jar")
+    compileOnly files("libs/onekeyminer-neoforge-1.7.0-26.4.jar")
 }
 ```
 
@@ -551,8 +551,8 @@ excessive packets are rejected server-side.
 
 ## Compatibility notes
 
-- API examples in this document target only Minecraft 26.3 / OneKeyMiner
-  1.6.9. Other branches must be compiled against their own platform JAR.
+- API examples in this document target only Minecraft 26.4 / OneKeyMiner
+  1.7.0. Other branches must be compiled against their own platform JAR.
 - A production add-on must declare its supported OneKeyMiner and Minecraft
   versions in loader metadata.
 - Do not depend on `org.xiyu.onekeyminer.platform.*` implementations. They are

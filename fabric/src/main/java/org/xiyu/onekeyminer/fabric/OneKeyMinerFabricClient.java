@@ -63,7 +63,7 @@ public class OneKeyMinerFabricClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath(OneKeyMiner.MOD_ID, "chain_preview"),
-                (guiGraphics, tickDelta) -> ChainPreviewHud.render(guiGraphics)
+                ChainPreviewHud::render
         );
     }
 }

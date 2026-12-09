@@ -11,8 +11,8 @@
 <p align="center">
   <a href="https://github.com/Mai-xiyu/OneKeyMiner/releases"><img src="https://img.shields.io/github/v/release/Mai-xiyu/OneKeyMiner?style=flat-square" alt="Release"></a>
   <a href="LICENSE_EN.md"><img src="https://img.shields.io/badge/license-Custom%20v1.2-red?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/badge/OneKeyMiner-1.6.9-blue?style=flat-square" alt="OneKeyMiner Version">
-  <img src="https://img.shields.io/badge/Minecraft-26.3-green?style=flat-square" alt="Minecraft Version">
+  <img src="https://img.shields.io/badge/OneKeyMiner-1.7.0-blue?style=flat-square" alt="OneKeyMiner Version">
+  <img src="https://img.shields.io/badge/Minecraft-26.4-green?style=flat-square" alt="Minecraft Version">
   <img src="https://img.shields.io/badge/Java-25-orange?style=flat-square" alt="Java Version">
 </p>
 
@@ -27,7 +27,7 @@
 - ⛏️ **Chain Mining** - Break connected blocks of the same type at once
 - ✂️ **Chain Interaction** - Batch shearing, hoeing, stripping, path making
 - 🌱 **Chain Planting** - Auto-plant crops on adjacent farmland
-- 🎮 **Multi-Platform** - Supports Fabric, Forge, and NeoForge on Minecraft 26.3
+- 🎮 **Multi-Platform** - Targets Fabric, Forge, and NeoForge on Minecraft 26.4; Forge is pending an upstream build
 - ⚙️ **Highly Configurable** - Customize max blocks, distance, activation mode
 - 🏷️ **Tag Support** - Use tags like `#minecraft:logs`, `#c:ores`
 - 🛡️ **Protection** - Auto-stop when tool durability or hunger is low
@@ -41,22 +41,22 @@
 
 | Component | Version |
 |-----------|---------|
-| Minecraft | 26.3 |
-| OneKeyMiner | 1.6.9 |
+| Minecraft | 26.4 |
+| OneKeyMiner | 1.7.0 |
 | Java | 25 |
-| Fabric Loader | 0.19.5 |
-| Fabric API | 0.161.0+26.3 |
-| NeoForge | 26.3.0.6-beta |
-| Forge | 66.0.0 |
+| Fabric Loader | 0.20.1 |
+| Fabric API | 0.169.2+26.4 |
+| NeoForge | 26.4.0.0-beta |
+| Forge | Awaiting a 26.4 build |
 
 ### Download
 
 Download the latest release from [GitHub Releases](https://github.com/Mai-xiyu/OneKeyMiner/releases).
 
-Choose the correct version for your platform:
-- `onekeyminer-fabric-1.6.9-26.3.jar` for Fabric
-- `onekeyminer-forge-1.6.9-26.3.jar` for Forge
-- `onekeyminer-neoforge-1.6.9-26.3.jar` for NeoForge
+The 1.7.0 development branch uses the following artifact names:
+- `onekeyminer-fabric-1.7.0-26.4.jar` for Fabric
+- `onekeyminer-forge-1.7.0-26.4.jar` for Forge (pending)
+- `onekeyminer-neoforge-1.7.0-26.4.jar` for NeoForge
 
 Use the matching platform JAR on both the client and server. A universal JAR
 is not published because loader-specific Minecraft mappings cannot provide a
@@ -142,13 +142,13 @@ compile-only dependency.
 
 ```groovy
 // Fabric Loom
-modCompileOnly files("libs/onekeyminer-fabric-1.6.9-26.3.jar")
+modCompileOnly files("libs/onekeyminer-fabric-1.7.0-26.4.jar")
 
 // ForgeGradle
-compileOnly fg.deobf(files("libs/onekeyminer-forge-1.6.9-26.3.jar"))
+compileOnly fg.deobf(files("libs/onekeyminer-forge-1.7.0-26.4.jar"))
 
 // NeoGradle or ModDevGradle
-compileOnly files("libs/onekeyminer-neoforge-1.6.9-26.3.jar")
+compileOnly files("libs/onekeyminer-neoforge-1.7.0-26.4.jar")
 ```
 
 Install OneKeyMiner separately at runtime and declare it in the add-on's loader
@@ -205,7 +205,7 @@ allowClientTeleport* server-policy gates.
 `ConfigManager.editConfig(key, editor)` for atomic changes. The deprecated
 `skipPermissionCheck` context option is ignored.
 
-See [API Documentation](api-reference.md) for the complete 26.3 reference,
+See [API Documentation](api-reference.md) for the complete 26.4 reference,
 including the current event, shape, context, and tool-rule signatures. Shape IDs
 are limited to 128 characters.
 
@@ -221,12 +221,27 @@ Want to build addon mods or integrations? You can use our API to register blocks
 
 ### Supported Mod Loaders
 - ✅ Fabric (with Fabric API)
-- ✅ Forge
+- Forge (pending a compatible loader)
 - ✅ NeoForge
 
-### Tested Mods
-- Mod Menu (Fabric)
-- Most ore/tool mods
+### Building and running GameTests
+
+With JDK 25, run `./gradlew build` to build the
+Fabric and NeoForge artifacts, run the unit tests and start three GameTest servers.
+The common suite checks vein connectivity and selection limits. The Fabric and
+NeoForge suites load the packaged mod and verify that a player break only chains
+while the activation key is held. For GameTests alone, run:
+
+```sh
+./gradlew :common:gameTest :fabric:gameTest :neoforge:gameTest
+```
+
+Each project writes its own `build/gameTest/report.xml`.
+
+A full three-loader build requires a published Minecraft 26.4 Forge version.
+Once available, pass its loader version as `-Pforge26_4_version=<version>`
+for validation. After it passes, pin `forge_loader` and add `forge` to
+`builds_for` in `versionProperties/26.4.properties`.
 
 ### Protection Plugin Support
 Uses `ServerPlayerGameMode#destroyBlock()` for proper integration with:
@@ -238,8 +253,8 @@ Uses `ServerPlayerGameMode#destroyBlock()` for proper integration with:
 
 ## 🌿 Branching & Releases
 
-- **Branching**: Each Minecraft version uses its own branch (e.g., `26.3`).
-- **Tag format**: `<branch>-<mod_version>` (example: `26.3-1.6.9`).
+- **Branching**: Each Minecraft version uses its own branch (e.g., `26.4`).
+- **Tag format**: `<branch>-<mod_version>` (example: `26.4-1.7.0`).
 
 
 ## 🐛 Issues & Contributions

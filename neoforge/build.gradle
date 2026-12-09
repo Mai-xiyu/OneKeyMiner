@@ -51,3 +51,41 @@ tasks.register("validateMixinRegistration") {
 tasks.named("check").configure {
     dependsOn(tasks.named("validateMixinRegistration"))
 }
+
+if (gradle.ext.minecraft_version == '26.4') {
+    sourceSets {
+        gameTest {
+            java.srcDir(rootProject.file('common/src/gameTest/java'))
+            java.exclude '**/MiningGameTests.java'
+            compileClasspath += main.output + main.compileClasspath
+        }
+    }
+    def testMod = tasks.register('gameTestMod', Jar) {
+        from sourceSets.gameTest.output
+        from(rootProject.file('common/src/gameTest/packs/onekeyminer')) { include 'data/onekeyminer/structure/**' }
+        destinationDirectory = layout.buildDirectory.dir('gameTestMods')
+        archiveClassifier = 'gametest'
+    }
+    tasks.register('gameTest', JavaExec) {
+        dependsOn testMod, tasks.named('remapJar')
+        classpath = sourceSets.main.runtimeClasspath - sourceSets.main.output
+        mainClass = 'net.neoforged.fml.startup.GameTestServer'
+        workingDir layout.buildDirectory.dir('gameTest')
+        jvmArgs tasks.named('runServer').get().jvmArgs
+        systemProperty 'java.awt.headless', 'true'
+        systemProperty 'neoforge.enableGameTest', 'true'
+        args '--tests', 'onekeyminer_tests:active_break', '--report', 'report.xml'
+        doFirst {
+            workingDir.mkdirs()
+            systemProperty 'fml.modFolders', [
+                "onekeyminer%%${remapJar.archiveFile.get().asFile}",
+                "onekeyminer_tests%%${testMod.get().archiveFile.get().asFile}"
+            ].join(File.pathSeparator)
+        }
+        doLast {
+            def cases = new groovy.xml.XmlSlurper().parse(new File(workingDir, 'report.xml')).depthFirst().findAll { it.name() == 'testcase' }
+            if (!cases.any { it.@name.text() == 'onekeyminer_tests:active_break' }) throw new GradleException('NeoForge GameTest was not discovered')
+        }
+    }
+    tasks.named('check') { dependsOn tasks.named('gameTest') }
+}
