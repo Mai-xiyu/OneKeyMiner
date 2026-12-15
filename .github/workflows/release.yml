@@ -10,6 +10,10 @@ on:
         description: 'Tag name to release (for example, 1.21.9-1.6.9)'
         required: true
         type: string
+      supplement_forge:
+        description: Build this workflow ref and append only Forge to an existing release
+        default: false
+        type: boolean
 
 jobs:
   build:
@@ -30,10 +34,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
-          ref: ${{ steps.tag.outputs.name }}
+          ref: ${{ inputs.supplement_forge && github.sha || steps.tag.outputs.name }}
 
       - name: Read project properties
         id: props
+        env:
+          SUPPLEMENT_FORGE: ${{ inputs.supplement_forge }}
         run: |
           TAG_NAME="${{ steps.tag.outputs.name }}"
           MC_VERSION="$(grep '^mc_ver=' gradle.properties | cut -d= -f2 | tr -d '\r')"
@@ -59,6 +65,14 @@ jobs:
             if [ -n "$BF" ]; then BUILDS_FOR="$BF"; fi
           fi
 
+          if [ "$SUPPLEMENT_FORGE" = "true" ]; then
+            PROJECT_VERSION="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
+            test "$MOD_VERSION" = "$PROJECT_VERSION"
+            case ",$BUILDS_FOR," in
+              *,forge,*) BUILDS_FOR="forge" ;;
+              *) echo "::error::Forge is not enabled for this Minecraft version"; exit 1 ;;
+            esac
+          fi
           echo "TAG_NAME=$TAG_NAME" >> "$GITHUB_OUTPUT"
           echo "MC_VERSION=$MC_VERSION" >> "$GITHUB_OUTPUT"
           echo "MOD_VERSION=$MOD_VERSION" >> "$GITHUB_OUTPUT"
@@ -90,7 +104,9 @@ jobs:
         env:
           RELEASE_MOD_VERSION: ${{ steps.props.outputs.MOD_VERSION }}
         run: |
-          if [ "${{ steps.props.outputs.BUILDS_FOR }}" = "fabric" ]; then
+          if [ "${{ steps.props.outputs.BUILDS_FOR }}" = "forge" ]; then
+            ./gradlew :forge:build "-Pmod_version=${RELEASE_MOD_VERSION}" --no-daemon --max-workers=1 --no-parallel
+          elif [ "${{ steps.props.outputs.BUILDS_FOR }}" = "fabric" ]; then
             ./gradlew :fabric:build "-Pmod_version=${RELEASE_MOD_VERSION}" --no-daemon --max-workers=1 --no-parallel
           else
             ./gradlew build "-Pmod_version=${RELEASE_MOD_VERSION}" --no-daemon --max-workers=1 --no-parallel
@@ -98,6 +114,7 @@ jobs:
 
       - name: Create GitHub Release
         id: release
+        if: ${{ !inputs.supplement_forge }}
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.props.outputs.TAG_NAME }}
@@ -135,6 +152,18 @@ jobs:
           overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Attach supplemental Forge artifact
+        id: supplement
+        if: inputs.supplement_forge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.props.outputs.TAG_NAME }}
+          MOD_VERSION: ${{ steps.props.outputs.MOD_VERSION }}
+          MC_VERSION: ${{ steps.props.outputs.MC_VERSION }}
+        run: |
+          gh release view "$RELEASE_TAG" --json tagName
+          gh release upload "$RELEASE_TAG" "forge/build/libs/onekeyminer-forge-${MOD_VERSION}-${MC_VERSION}.jar"
 
       - name: Publish Fabric to Modrinth and CurseForge
         id: publish_fabric
@@ -209,7 +238,7 @@ jobs:
           retry-attempts: 3
 
       - name: Verify external publishing
-        if: always() && steps.release.outcome == 'success'
+        if: always() && (steps.release.outcome == 'success' || steps.supplement.outcome == 'success')
         env:
           BUILDS_FOR: ${{ steps.props.outputs.BUILDS_FOR }}
           FABRIC_OUTCOME: ${{ steps.publish_fabric.outcome }}

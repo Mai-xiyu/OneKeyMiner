@@ -10,7 +10,7 @@ Minecraft `26.4`.
 | Java | 25 |
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.169.2+26.4 |
-| Forge | Awaiting a 26.4 build |
+| Forge | 67.0.5 |
 | NeoForge | 26.4.0.0-beta |
 
 OneKeyMiner does not currently publish a documented Maven repository or stable
@@ -22,7 +22,7 @@ against the platform JAR that it will run with.
 Copy one production JAR into your add-on project's `libs/` directory:
 
 - `onekeyminer-fabric-1.7.0-26.4.jar`
-- `onekeyminer-forge-1.7.0-26.4.jar` (pending a compatible Forge build)
+- `onekeyminer-forge-1.7.0-26.4.jar`
 - `onekeyminer-neoforge-1.7.0-26.4.jar`
 
 There is intentionally no Forgix/universal API artifact. Public signatures

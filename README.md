@@ -27,7 +27,7 @@
 - ⛏️ **Chain Mining** - Break connected blocks of the same type at once
 - ✂️ **Chain Interaction** - Batch shearing, hoeing, stripping, path making
 - 🌱 **Chain Planting** - Auto-plant crops on adjacent farmland
-- 🎮 **Multi-Platform** - Targets Fabric, Forge, and NeoForge on Minecraft 26.4; Forge is pending an upstream build
+- 🎮 **Multi-Platform** - Supports Fabric, Forge, and NeoForge on Minecraft 26.4
 - ⚙️ **Highly Configurable** - Customize max blocks, distance, activation mode
 - 🏷️ **Tag Support** - Use tags like `#minecraft:logs`, `#c:ores`
 - 🛡️ **Protection** - Auto-stop when tool durability or hunger is low
@@ -47,7 +47,7 @@
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.169.2+26.4 |
 | NeoForge | 26.4.0.0-beta |
-| Forge | Awaiting a 26.4 build |
+| Forge | 67.0.5 |
 
 ### Download
 
@@ -55,7 +55,7 @@ Download the latest release from [GitHub Releases](https://github.com/Mai-xiyu/O
 
 The 1.7.0 development branch uses the following artifact names:
 - `onekeyminer-fabric-1.7.0-26.4.jar` for Fabric
-- `onekeyminer-forge-1.7.0-26.4.jar` for Forge (pending)
+- `onekeyminer-forge-1.7.0-26.4.jar` for Forge
 - `onekeyminer-neoforge-1.7.0-26.4.jar` for NeoForge
 
 Use the matching platform JAR on both the client and server. A universal JAR
@@ -221,27 +221,25 @@ Want to build addon mods or integrations? You can use our API to register blocks
 
 ### Supported Mod Loaders
 - ✅ Fabric (with Fabric API)
-- Forge (pending a compatible loader)
+- ✅ Forge
 - ✅ NeoForge
 
 ### Building and running GameTests
 
 With JDK 25, run `./gradlew build` to build the
-Fabric and NeoForge artifacts, run the unit tests and start three GameTest servers.
-The common suite checks vein connectivity and selection limits. The Fabric and
-NeoForge suites load the packaged mod and verify that a player break only chains
+Fabric, Forge and NeoForge artifacts, run the unit tests and start four GameTest servers.
+The common suite checks vein connectivity and selection limits. The Fabric,
+Forge and NeoForge suites load the packaged mod and verify that a player break only chains
 while the activation key is held. For GameTests alone, run:
 
 ```sh
-./gradlew :common:gameTest :fabric:gameTest :neoforge:gameTest
+./gradlew :common:gameTest :fabric:gameTest :forge:gameTest :neoforge:gameTest
 ```
 
 Each project writes its own `build/gameTest/report.xml`.
 
-A full three-loader build requires a published Minecraft 26.4 Forge version.
-Once available, pass its loader version as `-Pforge26_4_version=<version>`
-for validation. After it passes, pin `forge_loader` and add `forge` to
-`builds_for` in `versionProperties/26.4.properties`.
+The Forge artifact is a supplemental 1.7.0 release. The existing Fabric and
+NeoForge files remain available under the same release tag.
 
 ### Protection Plugin Support
 Uses `ServerPlayerGameMode#destroyBlock()` for proper integration with:
