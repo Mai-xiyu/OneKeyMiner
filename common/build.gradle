@@ -51,3 +51,35 @@ tasks.named('compileTestJava', JavaCompile).configure {
 tasks.named('test', Test).configure {
     classpath += sourceSets.main.runtimeClasspath
 }
+
+if (gradle.ext.minecraft_version == '26.1') {
+    sourceSets {
+        gameTest {
+            compileClasspath += main.output + main.compileClasspath
+            runtimeClasspath += main.output + main.runtimeClasspath
+        }
+    }
+    def packs = file('src/gameTest/packs')
+    def gameDir = layout.buildDirectory.dir('gameTest')
+    tasks.register('gameTest', JavaExec) {
+        dependsOn tasks.named('gameTestClasses')
+        classpath = sourceSets.gameTest.runtimeClasspath
+        mainClass = 'org.xiyu.onekeyminer.gametest.MiningGameTests'
+        workingDir gameDir
+        args '--packs', packs.absolutePath, '--tests', 'onekeyminer:*', '--report', 'report.xml'
+        inputs.dir packs
+        doFirst {
+            java.nio.file.Files.deleteIfExists(new File(workingDir, 'report.xml').toPath())
+            workingDir.mkdirs()
+        }
+        doLast {
+            def report = new groovy.xml.XmlSlurper().parse(new File(workingDir, 'report.xml'))
+            def cases = report.depthFirst().findAll { it.name() == 'testcase' }.collect { it.@name.text() } as Set
+            def required = fileTree(new File(packs, 'onekeyminer/data/onekeyminer/test_instance')).matching {
+                include '*.json'
+            }.files.collect { 'onekeyminer:' + it.name.minus('.json') } as Set
+            if (required.empty || cases != required) throw new GradleException("GameTest discovery mismatch: ${cases} (expected ${required})")
+        }
+    }
+    tasks.named('check') { dependsOn tasks.named('gameTest') }
+}

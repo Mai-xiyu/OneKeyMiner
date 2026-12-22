@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "onekeyminer:connected_vein",
+  "max_ticks": 20,
+  "structure": "onekeyminer:arena",
+  "required": true
+}
