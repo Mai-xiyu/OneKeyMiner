@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Keep Loader JUnit from classifying the 1.12.2 game JAR as the logging library. -->
+<Configuration>
+    <Appenders>
+        <Console name="Console">
+            <PatternLayout pattern="[%level] %msg%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>

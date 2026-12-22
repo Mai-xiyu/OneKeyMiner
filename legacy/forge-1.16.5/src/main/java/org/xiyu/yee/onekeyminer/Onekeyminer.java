@@ -9,8 +9,8 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.xiyu.yee.onekeyminer.client.KeyBindings;
 import org.xiyu.yee.onekeyminer.config.ClientConfig;
 import org.xiyu.yee.onekeyminer.config.CommonConfig;
@@ -19,7 +19,7 @@ import org.xiyu.yee.onekeyminer.config.ServerConfig;
 @Mod(Onekeyminer.MODID)
 public class Onekeyminer {
     public static final String MODID = "onekeyminer";
-    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
+    public static final Logger LOGGER = LogManager.getLogger(MODID);
 
 
     public Onekeyminer() {
@@ -51,7 +51,10 @@ public class Onekeyminer {
     }
     private void clientSetup(final FMLClientSetupEvent event) {
         LOGGER.info("设置客户端功能");
-        event.enqueueWork(KeyBindings::registerClientTick);
+        event.enqueueWork(() -> {
+            KeyBindings.registerKeyMappings(event);
+            KeyBindings.registerClientTick();
+        });
         System.out.println("\n░███     ░███            ░██              ░██    ░██ ░██   ░██     ░██            \n░████   ░████                              ░██  ░██         ░██   ░██             \n░██░██ ░██░██  ░██████   ░██                ░██░██   ░██     ░██ ░██   ░██    ░██ \n░██ ░████ ░██       ░██  ░██   ░██████       ░███    ░██      ░████    ░██    ░██ \n░██  ░██  ░██  ░███████  ░██                ░██░██   ░██       ░██     ░██    ░██ \n░██       ░██ ░██   ░██  ░██               ░██  ░██  ░██       ░██     ░██   ░███ \n░██       ░██  ░█████░██ ░██              ░██    ░██ ░██       ░██      ░█████░██ \n");
     }
 }

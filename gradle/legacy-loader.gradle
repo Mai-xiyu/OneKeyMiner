@@ -3,7 +3,10 @@ apply plugin: 'java-base'
 
 def minecraftVersion = gradle.ext.minecraft_version
 def targetDirectory = rootProject.file("legacy/${project.name}-${minecraftVersion}")
-def launcherVersion = project.name == 'forge' && minecraftVersion == '1.12.2' ? 8 : 17
+// Legacy Looming 1.15 uses the root Gradle 9 wrapper and JDK 21, but targets Java 8.
+def legacyFabric = project.name == 'fabric' && minecraftVersion == '1.12.2'
+def wrapperDirectory = legacyFabric ? rootProject.projectDir : targetDirectory
+def launcherVersion = minecraftVersion == '1.12.2' ? (legacyFabric ? 21 : 8) : 17
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("${project.name}/build")
 
 def childTasks = [:]
@@ -21,7 +24,7 @@ def childTasks = [:]
             }.get().metadata.installationPath.asFile
             executable new File(javaHome, "bin/java${System.getProperty('os.name').startsWith('Windows') ? '.exe' : ''}")
             environment 'JAVA_HOME', javaHome.absolutePath
-            def arguments = ['-classpath', new File(targetDirectory, 'gradle/wrapper/gradle-wrapper.jar').absolutePath,
+            def arguments = ['-classpath', new File(wrapperDirectory, 'gradle/wrapper/gradle-wrapper.jar').absolutePath,
                              'org.gradle.wrapper.GradleWrapperMain', action,
                              '--no-daemon', '--max-workers=1', '--no-parallel',
                              "-Pmod_version=${rootProject.mod_version}"]
