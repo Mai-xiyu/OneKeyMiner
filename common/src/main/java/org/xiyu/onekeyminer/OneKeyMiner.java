@@ -15,7 +15,7 @@ public class OneKeyMiner {
     public static final String MOD_NAME = "OneKeyMiner";
     public static final String VERSION = RuntimeVersion.resolve(
             OneKeyMiner.class,
-            "1.6.9-dev"
+            "1.7.0-dev"
     );
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
 

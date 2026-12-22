@@ -45,6 +45,11 @@ tasks.withType(AbstractArchiveTask).configureEach {
     reproducibleFileOrder = true
 }
 
+// Manifold also applies its javac plugin to the separate GameTest source set.
+configurations.matching { it.name == 'gameTestAnnotationProcessor' }.configureEach {
+    extendsFrom configurations.testAnnotationProcessor
+}
+
 dependencies {
     annotationProcessor(manifold.module("preprocessor"))
     annotationProcessor(manifold.module("strings"))
