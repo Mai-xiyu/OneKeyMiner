@@ -43,6 +43,7 @@
 | Component | Version |
 |-----------|---------|
 | Minecraft | 1.21.1 |
+| OneKeyMiner | 1.7.0 |
 | Java | 21+ |
 | Fabric Loader | 0.18.4+ |
 | Fabric API | 0.116.8+1.21.1 or newer for 1.21.1 |
@@ -54,9 +55,9 @@
 Download the latest release from [GitHub Releases](https://github.com/Mai-xiyu/OneKeyMiner/releases).
 
 Choose the correct version for your platform:
-- `onekeyminer-fabric-x.x.x-1.21.1.jar` for Fabric
-- `onekeyminer-neoforge-x.x.x-1.21.1.jar` for NeoForge
-- `onekeyminer-forge-x.x.x-1.21.1.jar` for Forge
+- `onekeyminer-fabric-1.7.0-1.21.1.jar` for Fabric
+- `onekeyminer-neoforge-1.7.0-1.21.1.jar` for NeoForge
+- `onekeyminer-forge-1.7.0-1.21.1.jar` for Forge
 
 ### Server/client synchronization
 
@@ -135,12 +136,17 @@ OneKeyMiner provides a comprehensive API for mod developers.
 
 ### Adding Dependency
 
+Copy the matching release JAR to your add-on project’s `libs/` directory. Use the line for your loader and install OneKeyMiner separately at runtime.
+
 ```groovy
 // Fabric
-modImplementation "org.xiyu:onekeyminer-fabric:2.0.0"
+modCompileOnly files("libs/onekeyminer-fabric-1.7.0-1.21.1.jar")
 
-// NeoForge/Forge
-implementation "org.xiyu:onekeyminer-neoforge:2.0.0"
+// Forge
+compileOnly fg.deobf(files("libs/onekeyminer-forge-1.7.0-1.21.1.jar"))
+
+// NeoForge
+compileOnly files("libs/onekeyminer-neoforge-1.7.0-1.21.1.jar")
 ```
 
 ### Basic API Usage
@@ -178,9 +184,21 @@ Want to build addon mods or integrations? You can use our API to register blocks
 - ✅ NeoForge
 - ✅ Forge
 
-### Tested Mods
-- Mod Menu (Fabric)
-- Most ore/tool mods
+### Building and running GameTests
+
+With JDK 21, run `./gradlew build` to build the Fabric, Forge and NeoForge JARs
+and run the unit tests and GameTests. The common suite checks vein connectivity,
+diagonal connections and selection limits. Each loader suite checks that a player
+breaking ore with a pickaxe only triggers chain mining while activation is held.
+Fabric runs the release JAR in the intermediary namespace. Forge and NeoForge use the development JARs.
+
+To run only the GameTests, use the following command.
+
+```sh
+./gradlew :common:gameTest :fabric:gameTest :forge:gameTest :neoforge:gameTest
+```
+
+Each module writes its own `build/gameTest/report.xml`.
 
 ### Protection Plugin Support
 Uses `ServerPlayerGameMode#destroyBlock()` for proper integration with:
@@ -194,7 +212,7 @@ Uses `ServerPlayerGameMode#destroyBlock()` for proper integration with:
 
 - **Branching**: Each Minecraft version uses its own branch (e.g., `1.21.1`).
 - **Latest**: The latest Minecraft version is maintained on `master`.
-- **Tag format**: `<branch>-<mod_version>` (example: `1.21.1-1.6.8`).
+- **Tag format**: `<branch>-<mod_version>` (example: `1.21.1-1.7.0`).
 
 
 ## 🐛 Issues & Contributions

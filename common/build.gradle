@@ -27,3 +27,32 @@ tasks.named('compileTestJava', JavaCompile).configure {
 tasks.named('test', Test).configure {
     classpath += sourceSets.main.runtimeClasspath
 }
+
+// Run the vanilla GameTest server in an isolated directory with its own structures.
+sourceSets {
+    gameTest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+tasks.register('gameTest', JavaExec) {
+    dependsOn tasks.named('gameTestClasses')
+    mainClass = 'org.xiyu.onekeyminer.gametest.MiningGameTests'
+    classpath = sourceSets.gameTest.runtimeClasspath
+    workingDir layout.buildDirectory.dir('gameTest')
+    doFirst {
+        java.nio.file.Files.deleteIfExists(new File(workingDir, 'report.xml').toPath())
+        copy {
+            from 'src/gameTest/gameteststructures'
+            into new File(workingDir, 'gameteststructures')
+        }
+    }
+    doLast {
+        def cases = new groovy.xml.XmlSlurper().parse(new File(workingDir, 'report.xml')).depthFirst()
+                .findAll { it.name() == 'testcase' }.collect { it.@name.text() } as Set
+        def required = ['mininggametests.connectedvein', 'mininggametests.targetlimits',
+                        'mininggametests.diagonalconnection'] as Set
+        if (cases != required) throw new GradleException("GameTest discovery mismatch: $cases")
+    }
+}
+tasks.named('check') { dependsOn tasks.named('gameTest') }

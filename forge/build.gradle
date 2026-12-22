@@ -64,3 +64,60 @@ tasks.register("validateMixinRegistration") {
 tasks.named("check").configure {
     dependsOn(tasks.named("validateMixinRegistration"))
 }
+
+if (gradle.ext.minecraft_version == '1.21.1') {
+    configurations { gameTestForge }
+    dependencies {
+        gameTestForge("net.minecraftforge:forge:${gradle.ext.minecraft_version}-${gradle.ext.forge_loader}:universal") { transitive = false }
+    }
+    // Unimined's joined JAR carries Forge's module name. Split Minecraft out
+    // for the launcher so the two game modules retain distinct identities.
+    def joinedGame = providers.provider {
+        sourceSets.main.runtimeClasspath.files.find { it.name.startsWith('forge-') && it.name.endsWith('-mojmap-at.jar') }
+    }
+    def testMinecraft = tasks.register('gameTestMinecraft', Jar) {
+        from { zipTree(joinedGame.get()) }
+        exclude 'net/minecraftforge/**', 'META-INF/**'
+        manifest.attributes('Automatic-Module-Name': 'minecraft')
+        destinationDirectory = layout.buildDirectory.dir('gameTestRuntime')
+        archiveFileName = "forge-${gradle.ext.minecraft_version}-${gradle.ext.forge_loader}-minecraft.jar"
+    }
+    sourceSets {
+        gameTest {
+            java.srcDir(rootProject.file('common/src/gameTest/java'))
+            java.exclude '**/MiningGameTests.java'
+            compileClasspath += main.output + main.compileClasspath
+        }
+    }
+    def testMod = tasks.register('gameTestMod', Jar) {
+        from sourceSets.gameTest.output
+        from(rootProject.file('common/src/gameTest/packs/onekeyminer')) { include 'data/onekeyminer_tests/**' }
+        destinationDirectory = layout.buildDirectory.dir('gameTestMods')
+        archiveClassifier = 'gametest'
+    }
+    tasks.register('gameTest', JavaExec) {
+        dependsOn testMod, testMinecraft, tasks.named('jar')
+        def server = tasks.named('runServer', JavaExec).get()
+        mainClass = server.mainClass
+        classpath = files(testMinecraft.flatMap { it.archiveFile }, configurations.gameTestForge) +
+                (server.classpath - sourceSets.main.output).filter { it != joinedGame.get() }
+        jvmArgs server.jvmArgs
+        systemProperties server.systemProperties
+        systemProperty 'java.awt.headless', 'true'
+        workingDir layout.buildDirectory.dir('gameTest')
+        args server.args.collect { it == 'forge_userdev_server' ? 'forge_userdev_server_gametest' : it }
+        doFirst {
+            java.nio.file.Files.deleteIfExists(new File(workingDir, 'report.xml').toPath())
+            workingDir.mkdirs()
+            copy {
+                from jar.archiveFile, testMod.get().archiveFile
+                into new File(workingDir, 'mods')
+            }
+        }
+        doLast {
+            def cases = new groovy.xml.XmlSlurper().parse(new File(workingDir, 'report.xml')).depthFirst().findAll { it.name() == 'testcase' }
+            if (!cases.any { it.@name.text().toLowerCase(Locale.ROOT).endsWith('activebreak') }) throw new GradleException('Forge GameTest was not discovered')
+        }
+    }
+    tasks.named('check') { dependsOn tasks.named('gameTest') }
+}
