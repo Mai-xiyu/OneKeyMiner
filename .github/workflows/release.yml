@@ -10,9 +10,57 @@ on:
         description: 'Tag name to release (for example, 1.21.9-1.6.9)'
         required: true
         type: string
+      modrinth_fabric_only:
+        description: 'Upload only the existing 1.12.2 Legacy Fabric release asset to Modrinth'
+        type: boolean
+        default: false
 
 jobs:
+  modrinth-fabric-only:
+    if: inputs.modrinth_fabric_only
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Verify the existing Legacy Fabric release asset
+        id: asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          if [[ ! "$TAG" =~ ^1\.12\.2-([0-9][0-9A-Za-z.+_-]*)$ ]]; then
+            echo "::error::Expected a 1.12.2 release tag"
+            exit 1
+          fi
+          file="onekeyminer-fabric-${BASH_REMATCH[1]}-1.12.2.jar"
+          digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" |
+            jq -er --arg file "$file" 'select(.draft == false) | .assets[] | select(.name == $file and .state == "uploaded") | .digest')
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$file"
+          echo "${digest#sha256:}  $file" | sha256sum --check
+          curl -fsS https://api.modrinth.com/v2/project/LZu4H9cp/version |
+            jq -e --arg version "$TAG-fabric" 'all(.[]; .version_number != $version)' ||
+            { echo "::error::Could not confirm the Modrinth version is absent"; exit 1; }
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Legacy Fabric to Modrinth
+        uses: Kira-NT/mc-publish@v3
+        with:
+          modrinth-id: LZu4H9cp
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-unfeature-mode: none
+          files: ${{ steps.asset.outputs.file }}
+          name: OneKeyMiner ${{ inputs.tag }} (Fabric)
+          version: ${{ inputs.tag }}-fabric
+          version-type: release
+          changelog: https://github.com/${{ github.repository }}/releases/tag/${{ inputs.tag }}
+          loaders: legacy-fabric
+          game-versions: '1.12.2'
+          game-version-filter: none
+          environment: client | server
+
   build:
+    if: ${{ !inputs.modrinth_fabric_only }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -174,6 +222,7 @@ jobs:
             See the GitHub release for changes:
             https://github.com/${{ github.repository }}/releases/tag/${{ steps.props.outputs.TAG_NAME }}
           loaders: fabric
+          modrinth-loaders: ${{ steps.props.outputs.MC_VERSION == '1.12.2' && 'legacy-fabric' || 'fabric' }}
           game-versions: ${{ steps.props.outputs.MC_VERSION }}
           game-version-filter: none
           environment: client | server
