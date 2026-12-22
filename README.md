@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/Mai-xiyu/OneKeyMiner/releases"><img src="https://img.shields.io/github/v/release/Mai-xiyu/OneKeyMiner?style=flat-square" alt="Release"></a>
   <a href="LICENSE_EN.md"><img src="https://img.shields.io/badge/license-Custom%20v1.2-red?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/badge/OneKeyMiner-1.6.9-blue?style=flat-square" alt="OneKeyMiner Version">
+  <img src="https://img.shields.io/badge/OneKeyMiner-1.7.0-blue?style=flat-square" alt="OneKeyMiner Version">
   <img src="https://img.shields.io/badge/Minecraft-26.3-green?style=flat-square" alt="Minecraft Version">
   <img src="https://img.shields.io/badge/Java-25-orange?style=flat-square" alt="Java Version">
 </p>
@@ -42,7 +42,7 @@
 | Component | Version |
 |-----------|---------|
 | Minecraft | 26.3 |
-| OneKeyMiner | 1.6.9 |
+| OneKeyMiner | 1.7.0 |
 | Java | 25 |
 | Fabric Loader | 0.19.5 |
 | Fabric API | 0.161.0+26.3 |
@@ -54,9 +54,9 @@
 Download the latest release from [GitHub Releases](https://github.com/Mai-xiyu/OneKeyMiner/releases).
 
 Choose the correct version for your platform:
-- `onekeyminer-fabric-1.6.9-26.3.jar` for Fabric
-- `onekeyminer-forge-1.6.9-26.3.jar` for Forge
-- `onekeyminer-neoforge-1.6.9-26.3.jar` for NeoForge
+- `onekeyminer-fabric-1.7.0-26.3.jar` for Fabric
+- `onekeyminer-forge-1.7.0-26.3.jar` for Forge
+- `onekeyminer-neoforge-1.7.0-26.3.jar` for NeoForge
 
 Use the matching platform JAR on both the client and server. A universal JAR
 is not published because loader-specific Minecraft mappings cannot provide a
@@ -142,13 +142,13 @@ compile-only dependency.
 
 ```groovy
 // Fabric Loom
-modCompileOnly files("libs/onekeyminer-fabric-1.6.9-26.3.jar")
+modCompileOnly files("libs/onekeyminer-fabric-1.7.0-26.3.jar")
 
 // ForgeGradle
-compileOnly fg.deobf(files("libs/onekeyminer-forge-1.6.9-26.3.jar"))
+compileOnly fg.deobf(files("libs/onekeyminer-forge-1.7.0-26.3.jar"))
 
 // NeoGradle or ModDevGradle
-compileOnly files("libs/onekeyminer-neoforge-1.6.9-26.3.jar")
+compileOnly files("libs/onekeyminer-neoforge-1.7.0-26.3.jar")
 ```
 
 Install OneKeyMiner separately at runtime and declare it in the add-on's loader
@@ -224,9 +224,21 @@ Want to build addon mods or integrations? You can use our API to register blocks
 - ✅ Forge
 - ✅ NeoForge
 
-### Tested Mods
-- Mod Menu (Fabric)
-- Most ore/tool mods
+### Building and running GameTests
+
+With JDK 25, run `./gradlew build` to build the Fabric, Forge and NeoForge JARs
+and run the unit tests and GameTests. The common suite checks vein connectivity,
+diagonal connections and selection limits. Each loader suite checks that a player
+breaking ore with a pickaxe only triggers chain mining while activation is held.
+The loader tests use the release JARs.
+
+To run only the GameTests, use the following command.
+
+```sh
+./gradlew :common:gameTest :fabric:gameTest :forge:gameTest :neoforge:gameTest
+```
+
+Each module writes its own `build/gameTest/report.xml`.
 
 ### Protection Plugin Support
 Uses `ServerPlayerGameMode#destroyBlock()` for proper integration with:
@@ -239,7 +251,7 @@ Uses `ServerPlayerGameMode#destroyBlock()` for proper integration with:
 ## 🌿 Branching & Releases
 
 - **Branching**: Each Minecraft version uses its own branch (e.g., `26.3`).
-- **Tag format**: `<branch>-<mod_version>` (example: `26.3-1.6.9`).
+- **Tag format**: `<branch>-<mod_version>` (example: `26.3-1.7.0`).
 
 
 ## 🐛 Issues & Contributions
