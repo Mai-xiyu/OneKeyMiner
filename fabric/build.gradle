@@ -21,3 +21,41 @@ dependencies {
     //     exclude(group: "net.fabricmc.fabric-api")
     // }
 }
+
+if (gradle.ext.minecraft_version == '26.2') {
+    sourceSets {
+        gameTest {
+            java.srcDir(rootProject.file('common/src/gameTest/java'))
+            java.exclude '**/MiningGameTests.java'
+            compileClasspath += main.output + main.compileClasspath
+        }
+    }
+    def testMod = tasks.register('gameTestMod', Jar) {
+        from sourceSets.gameTest.output
+        destinationDirectory = layout.buildDirectory.dir('gameTestMods')
+        archiveClassifier = 'gametest'
+    }
+    tasks.register('gameTest', JavaExec) {
+        dependsOn testMod, tasks.named('remapJar')
+        mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotServer'
+        classpath = sourceSets.main.runtimeClasspath - sourceSets.main.output
+        workingDir layout.buildDirectory.dir('gameTest')
+        systemProperty 'fabric.development', 'true'
+        systemProperty 'fabric-api.gametest', 'true'
+        systemProperty 'fabric-api.gametest.filter', 'onekeyminer_tests:*'
+        systemProperty 'java.awt.headless', 'true'
+        systemProperty 'fabric-api.gametest.report-file', new File(workingDir, 'report.xml').absolutePath
+        doFirst {
+            java.nio.file.Files.deleteIfExists(new File(workingDir, 'report.xml').toPath())
+            workingDir.mkdirs()
+            systemProperty 'fabric.addMods', [remapJar, testMod.get()].collect { it.archiveFile.get().asFile.absolutePath }.join(File.pathSeparator)
+        }
+        doLast {
+            def cases = new groovy.xml.XmlSlurper().parse(new File(workingDir, 'report.xml')).depthFirst().findAll { it.name() == 'testcase' }
+            if (!cases.any { it.@name.text() == 'onekeyminer_tests:fabric_mining_game_tests_player_break_triggers_chain_only_while_active' }) {
+                throw new GradleException('Fabric player break GameTest was not discovered')
+            }
+        }
+    }
+    tasks.named('check') { dependsOn tasks.named('gameTest') }
+}

@@ -13,7 +13,7 @@ final class OneKeyMinerVersionTest {
 
     @Test
     void usesDevelopmentFallbackWhenManifestVersionIsUnavailable() {
-        assertEquals("1.6.9", RuntimeVersion.resolve(null));
-        assertEquals("1.6.9", RuntimeVersion.resolve("  "));
+        assertEquals("1.7.0", RuntimeVersion.resolve(null));
+        assertEquals("1.7.0", RuntimeVersion.resolve("  "));
     }
 }
