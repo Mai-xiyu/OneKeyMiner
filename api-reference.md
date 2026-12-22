@@ -51,7 +51,7 @@ description: 模组开发接口文档
 
 ## 简介
 
-OneKeyMiner 1.6.8（Minecraft 1.20.1）支持 Fabric 和 Forge。本文档面向希望与 OneKeyMiner 集成或扩展其功能的模组开发者。
+OneKeyMiner 1.7.0（Minecraft 1.20.1）支持 Fabric 和 Forge。本文档面向希望与 OneKeyMiner 集成或扩展其功能的模组开发者。
 
 ### 主要特性
 
@@ -76,37 +76,21 @@ OneKeyMiner 1.6.8（Minecraft 1.20.1）支持 Fabric 和 Forge。本文档面向
 
 ### 添加依赖
 
+将对应加载器的 1.7.0 版 JAR 放入扩展模组的 `libs/` 目录。在 Gradle 中仅选择对应平台的依赖，运行时单独安装 OneKeyMiner。
+
 #### Fabric (build.gradle)
 
 ```groovy
-repositories {
-    maven {
-        name = "OneKeyMiner"
-        url = "https://maven.example.com/releases"
-    }
-}
-
 dependencies {
-    // 完整实现（推荐）
-    modImplementation "org.xiyu:onekeyminer-fabric:${onekeyminer_version}"
-    
-    // 仅 API（编译时依赖）
-    modCompileOnly "org.xiyu:onekeyminer-api:${onekeyminer_version}"
+    modCompileOnly files("libs/onekeyminer-fabric-1.7.0-1.20.1.jar")
 }
 ```
 
 #### Forge (build.gradle)
 
 ```groovy
-repositories {
-    maven {
-        name = "OneKeyMiner"
-        url = "https://maven.example.com/releases"
-    }
-}
-
 dependencies {
-    implementation fg.deobf("org.xiyu:onekeyminer-forge:${onekeyminer_version}")
+    compileOnly fg.deobf(files("libs/onekeyminer-forge-1.7.0-1.20.1.jar"))
 }
 ```
 
@@ -1257,7 +1241,7 @@ A: 是的，API 保持向后兼容。次版本更新不会破坏现有集成。
 
 ---
 
-*文档版本: 1.6.8 | 最后更新: 2026年8月*
+*文档版本: 1.7.0 | 最后更新: 2026年12月*
 
 ---
 
