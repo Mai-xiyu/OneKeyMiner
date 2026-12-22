@@ -39,6 +39,10 @@ public class CommonConfig {
     public static void init(File configFile) {
         config = new Configuration(configFile);
         config.load();
+        applySettings();
+    }
+
+    static void applySettings() {
         
         String category = "general";
         
