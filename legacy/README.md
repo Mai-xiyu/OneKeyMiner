@@ -5,7 +5,7 @@ Each legacy branch defaults to its own Minecraft version.
 
 | Minecraft | Loaders | Runtime Java |
 | --- | --- | --- |
-| 1.12.2 | Forge | 8 |
+| 1.12.2 | Legacy Fabric, Forge | 8 |
 | 1.16.5 | Fabric, Forge | 8 |
 | 1.18.1 | Fabric, Forge | 17 |
 | 1.18.2 | Fabric, Forge | 17 |
@@ -13,8 +13,9 @@ Each legacy branch defaults to its own Minecraft version.
 Run the root wrapper on JDK 21. Install JDK 17 for the child builds/shared
 tests and JDK 8 for Forge 1.12.2 and the 1.16.5 MCP pipeline. Gradle discovers
 local toolchains; CI also exposes `JAVA_HOME_8_X64` and `JAVA_HOME_17_X64`.
-Explicit overrides are `-Plegacy_java8_home=<path>` and
-`-Plegacy_java17_home=<path>`. Shared compilation/tests use Gradle's JDK 17
+Legacy Fabric 1.12.2 uses the root wrapper on JDK 21 and runs its tests on JDK 8.
+The loader launcher overrides are `-Plegacy_java8_home=<path>`,
+`-Plegacy_java17_home=<path>` and `-Plegacy_java21_home=<path>`. Shared compilation/tests use Gradle's JDK 17
 toolchain discovery (`org.gradle.java.installations.paths` if needed).
 
 ```powershell
@@ -23,7 +24,7 @@ toolchain discovery (`org.gradle.java.installations.paths` if needed).
 # Select just one loader.
 .\gradlew.bat '-Pmc_ver=1.16.5' :fabric:build
 .\gradlew.bat '-Pmc_ver=1.18.1' :forge:build
-# 1.12.2 supports Forge only.
+# 1.12.2 builds Legacy Fabric and Forge.
 .\gradlew.bat '-Pmc_ver=1.12.2' build
 # Existing lifecycle/development tasks.
 .\gradlew.bat '-Pmc_ver=1.18.2' check
@@ -57,15 +58,18 @@ Forge exposes `org.xiyu.yee.onekeyminer.api.ChainAPI.getPreviewHudSettings()`,
 the immutable value type is
 `org.xiyu.onekeyminer.legacy.core.LegacyHudSettings`.
 Existing `ChainAPI` chain operations and `ChainPositionStore` remain available.
+The 1.16.5 Forge entry point uses the bundled Log4j API to avoid a missing
+SLF4J class at startup. Extensions compiled against the old type of
+`Onekeyminer.LOGGER` need to be recompiled for 1.7.0.
 Forge's server-synchronized lists and Fabric's connected search already
 include the starting block; HUD count therefore uses their existing size.
 
 Fabric exposes the immutable HUD/preview API in
 [`fabric-shared/README.md`](fabric-shared/README.md), including preview listener
-registration/removal. Its baseline adapter implements connected mining,
-basic axe/hoe/shovel/shears block interactions and seed placement; it does not
-provide binary compatibility with modern custom shape, harvesting or teleport
-registration APIs. Compile against the correct version/loader production JAR.
+registration/removal. All Fabric adapters support connected mining, tilling,
+path creation and planting. The 1.16.5 and 1.18.x adapters also handle axe and
+shears interactions. Modern shape, harvesting and teleport registration APIs
+are not binary-compatible with the legacy builds. Compile against the correct version/loader production JAR.
 
 See [`compatibility-matrix.md`](compatibility-matrix.md) for earlier Forge
 runtime checks. Fabric production builds and tests pass; dedicated server

@@ -1,31 +1,36 @@
 # Legacy Fabric adapters
 
-These Fabric Loom adapters target Minecraft 1.16.5, 1.18.1 and
-1.18.2. They use Yarn mappings and the official Fabric artifacts verified from
-`https://meta.fabricmc.net/v2/versions/yarn/` and Fabric's Maven repository.
+Install the matching mod and API on both client and server. Minecraft 1.12.2
+uses [Legacy Fabric](https://legacyfabric.net/usage.html) and its own API and
+Yarn mappings. The remaining versions use standard Fabric API and Yarn.
 
 | Minecraft | Fabric API | Yarn | Runtime Java |
 | --- | --- | --- | --- |
+| 1.12.2 | Legacy Fabric API 1.13.5+1.12.2 | 1.12.2+build.604 | 8+ |
 | 1.16.5 | 0.42.0+1.16 | 1.16.5+build.10 | 8+ |
 | 1.18.1 | 0.46.6+1.18 | 1.18.1+build.22 | 17+ |
 | 1.18.2 | 0.77.0+1.18.2 | 1.18.2+build.4 | 17+ |
 
-All use Fabric Loader 0.15.11+, Loom 1.7.4 and Gradle 8.8. Build all targets
-with JDK 17; the 1.16.5 compiler emits Java 8 bytecode. Install the matching
-Fabric JAR and Fabric API on both client and server.
+All adapters target Fabric Loader 0.15.11. The 1.12.2 child build uses
+Gradle 9.2.0 with Loom Remap and Legacy Looming 1.15.3 on JDK 21. It compiles
+with `--release 8` and runs Fabric Loader JUnit on Java 8. The 1.16.5 and 1.18.x
+children use Loom 1.7.4 and Gradle 8.8 on JDK 17. The 1.16.5 compiler targets Java 8.
 
 From the repository root run `./gradlew -Pmc_ver=1.18.2 :fabric:build` (or
 `build` for both Fabric and Forge). Production remapped JARs and sources are
-collected in `fabric/build/libs`. The internal target projects remain directly
-buildable with JDK 17 for debugging. The projects share
-Java 8 source and bounded BFS with legacy Forge. The build substitutes only
-the renamed screen/widget methods for 1.18; handwritten sources remain shared.
+collected in `fabric/build/libs`. All adapters share the HUD API, config and
+bounded BFS. The 1.12.2 adapter has separate game hooks, key bindings, rendering
+and `.lang` resources. Later versions share the implementation with build-time
+substitutions for renamed 1.18 screen and widget methods.
 
 Hold backtick to activate connected mining. Server execution uses the vanilla
-interaction manager and Fabric break callbacks, checks tool survival, hunger,
-loaded chunks and the block blacklist, and guards against recursion. Successful
-axe/hoe/shovel/shears block interactions and seed placement on farmland or soul
-sand can chain horizontally. Configuration is in `config/onekeyminer.json`.
+interaction manager, checks tool survival, hunger, loaded chunks and the block
+blacklist, and guards against recursion. Tilling, path creation and planting on
+farmland or soul sand chain horizontally. On 1.12.2, a required mixin checks
+the result of vanilla actions and the resulting block or crop. Connected logs
+of one species may differ in axis, and farmland may differ in moisture.
+1.16.5 and 1.18.x use Fabric break callbacks and also support native axe and
+shears block interactions. Configuration is in `config/onekeyminer.json`.
 The server supplies preview search limits; the client supplies only key state.
 Key state expires after 100 server ticks without refresh (about five seconds
 at 20 TPS) and clears on disconnect.
@@ -57,9 +62,9 @@ to unregister with `removePreviewListener`. Call setters on the client thread;
 dedicated-server calls only modify that process's local settings. Search is
 O(V) time and space with a visited bound; HUD rendering is O(1) per frame.
 
-All three production JARs compile and package, and their JUnit suites pass.
+See the [verification matrix](../compatibility-matrix.md) for build and test results.
 Dedicated-server launches reach the EULA check without mod-loading errors;
-1.16.5 launches on Java 8, and 1.18.x on Java 17. These fresh test directories
+1.12.2 and 1.16.5 launch on Java 8, and 1.18.x on Java 17. These fresh test directories
 do not accept the EULA automatically, so world startup and gameplay are not
 claimed as verified.
 

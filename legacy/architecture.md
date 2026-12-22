@@ -55,6 +55,22 @@ the origin is not processed again by the normal break pipeline. The 1.18.x and
 1.12.2 uses its older `World#destroyBlock` API and therefore supplies the
 corresponding experience and durability work explicitly.
 
+## 1.7.0 input and Legacy Fabric
+
+Forge 1.12.2, 1.16.5 and 1.18.1 sample input on the client thread.
+`LegacyChainKey` uses a monotonic clock for the hold heartbeat and the
+configured toggle timeout. A connection change resets the client state.
+Login clears the server's saved activation flag and cached preview positions.
+
+The 1.12.2 Legacy Fabric adapter uses `okm:key_v1` and `okm:policy_v1` to
+stay within the game's 20-character channel limit. Only the server chooses
+the search limits. Key state belongs to a connection, expires after 100
+server ticks, and is removed on release or disconnect. The interaction
+manager mixin captures the original state and tool, then looks for a successful
+break or expected block change before replaying the vanilla action on other
+positions. The search includes the original block in its bound. A per-manager
+guard prevents replayed actions from starting another chain.
+
 ## 1.18.2 GameTest resource handling
 
 Forge 40.3.12's userdev GameTest run reads the legacy template from the run

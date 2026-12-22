@@ -14,7 +14,7 @@
   "mixins": ["onekeyminer.legacy.fabric.mixins.json"],
   "depends": {
     "fabricloader": ">=0.15.11",
-    "fabric": ">=${fabric_api_version}",
+    "${api_id}": ">=${fabric_api_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}"
   }

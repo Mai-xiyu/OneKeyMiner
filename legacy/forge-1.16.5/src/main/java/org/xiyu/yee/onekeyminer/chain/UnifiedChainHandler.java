@@ -15,6 +15,7 @@ import net.minecraft.block.Block;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.block.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -31,6 +32,16 @@ import org.xiyu.yee.onekeyminer.api.ChainPositionStore;
  */
 @Mod.EventBusSubscriber(modid = Onekeyminer.MODID)
 public class UnifiedChainHandler {
+
+    // 玩家存档可能保留断线前的连锁状态，新连接必须重新按键。
+    @SubscribeEvent
+    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayerEntity) {
+            ServerPlayerEntity player = (ServerPlayerEntity) event.getEntity();
+            ChainModeCapability.setChainMode(player, false);
+            ChainPositionStore.clearAll(player.getUUID().toString());
+        }
+    }
 
     /**
      * 处理玩家右键点击方块事件

@@ -58,7 +58,7 @@ public class Onekeyminer {
 
     @SideOnly(Side.CLIENT)
     private void initClient() {
+        KeyBindings.registerKeyMappings();
         KeyBindings.registerClientTick();
-        MinecraftForge.EVENT_BUS.register(new KeyBindings());
     }
 }

@@ -52,7 +52,10 @@ public class Onekeyminer {
 
     private void clientSetup(final FMLClientSetupEvent event) {
         LOGGER.info("设置客户端功能");
-        event.enqueueWork(KeyBindings::registerClientTick);
+        event.enqueueWork(() -> {
+            KeyBindings.registerKeyMappings(event);
+            KeyBindings.registerClientTick();
+        });
         System.out.println("\n░███     ░███            ░██              ░██    ░██ ░██   ░██     ░██            \n░████   ░████                              ░██  ░██         ░██   ░██             \n░██░██ ░██░██  ░██████   ░██                ░██░██   ░██     ░██ ░██   ░██    ░██ \n░██ ░████ ░██       ░██  ░██   ░██████       ░███    ░██      ░████    ░██    ░██ \n░██  ░██  ░██  ░███████  ░██                ░██░██   ░██       ░██     ░██    ░██ \n░██       ░██ ░██   ░██  ░██               ░██  ░██  ░██       ░██     ░██   ░███ \n░██       ░██  ░█████░██ ░██              ░██    ░██ ░██       ░██      ░█████░██ \n");
     }
 }
