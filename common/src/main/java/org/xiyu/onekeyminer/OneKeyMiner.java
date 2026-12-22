@@ -71,7 +71,7 @@ public class OneKeyMiner {
 
     static String resolveVersion(String implementationVersion) {
         return implementationVersion == null || implementationVersion.isBlank()
-                ? "1.6.9"
+                ? "1.7.0"
                 : implementationVersion;
     }
 }

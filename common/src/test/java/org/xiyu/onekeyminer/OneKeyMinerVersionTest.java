@@ -13,7 +13,7 @@ final class OneKeyMinerVersionTest {
 
     @Test
     void fallsBackForDevelopmentClasspath() {
-        assertEquals("1.6.9", OneKeyMiner.resolveVersion(null));
-        assertEquals("1.6.9", OneKeyMiner.resolveVersion("  "));
+        assertEquals("1.7.0", OneKeyMiner.resolveVersion(null));
+        assertEquals("1.7.0", OneKeyMiner.resolveVersion("  "));
     }
 }
