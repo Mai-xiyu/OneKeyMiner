@@ -140,6 +140,7 @@ jobs:
 
             - Minecraft ${{ steps.props.outputs.MC_VERSION }}
             - Java ${{ steps.props.outputs.RUNTIME_JAVA }}+
+            ${{ steps.props.outputs.MC_VERSION == '1.12.2' && steps.props.outputs.HAS_FABRIC == 'true' && '- Fabric builds require Legacy Fabric and Legacy Fabric API 1.13.5+1.12.2 on both client and server.' || '' }}
 
             ### Changelog
 

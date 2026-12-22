@@ -1,0 +1,26 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.15.3'
+    id 'legacy-looming' version '1.15.3'
+}
+apply from: '../fabric-shared/build.gradle'
+
+dependencies {
+    // Run the vanilla registry bootstrap with Fabric's package access fixes.
+    testRuntimeOnly 'net.fabricmc:fabric-loader-junit:0.15.11'
+}
+
+tasks.withType(Test).configureEach {
+    workingDir = temporaryDir
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+// Loader JUnit defaults to a client. Recheck the interaction mixin without client classes.
+def serverTest = tasks.register('serverTest', Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    systemProperty 'fabric.side', 'server'
+    filter { includeTestsMatching '*LegacyFabricMinerTest' }
+}
+tasks.named('check') { dependsOn serverTest }

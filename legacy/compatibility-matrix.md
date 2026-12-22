@@ -1,8 +1,29 @@
 # Compatibility and verification matrix
 
-Statuses below describe the validation performed in this repository. A
-server-start result proves loader/mod initialization and dedicated-server
-startup; it is not a substitute for a manual client play session.
+## 1.7.0 local checks
+
+Root `build` passed for 1.12.2, 1.16.5 and 1.18.1 with both loaders, and
+for 1.18.2 as a shared-build regression. The six target JARs identify the mod
+as 1.7.0. The Java column below describes the compiled mod classes. Development
+server checks used clean run directories and stopped at the EULA prompt.
+
+| Minecraft | Java | Fabric | Forge |
+| --- | --- | --- | --- |
+| 1.12.2 | 8 | Legacy Fabric API 1.13.5+1.12.2, 17 JUnit tests passed, 5 registry and interaction tests also passed on the server side. Loader listed 1.7.0. | 14.23.5.2864, reobfuscated JAR inspected. The server printed the EULA prompt, then Gradle 4.9 lost daemon communication and returned 1. This also occurred on the unmodified 1.6.9 baseline. |
+| 1.16.5 | 8 | Fabric API 0.42.0+1.16, 11 JUnit tests passed. Loader listed 1.7.0. | 36.2.40, development server discovered 1.7.0. On Java 8 the production entry point initialized with the Forge library set that failed on 1.6.9 with missing `org.slf4j.LoggerFactory`. |
+| 1.18.1 | 17 | Fabric API 0.46.6+1.18, 11 JUnit tests passed. Loader listed 1.7.0. | 39.0.45, development server discovered 1.7.0. |
+
+Each Fabric count includes the same ten shared tests run separately by
+`:common:check`. Legacy Fabric tests exercise key registration and rebinding
+without a window. Its permissions API logged a missing `ExecuteCommand_1Mixin`
+target in the development environment. No world startup, manual controls,
+rendering, multiplayer, drop accounting or third-party protection checks
+were completed for 1.7.0.
+
+## Earlier verification
+
+The following results belong to earlier builds and do not establish 1.7.0
+gameplay compatibility.
 
 | Minecraft | Loader / version | Java | Build and package | Automated gameplay test | Startup / regression result | Manual in-game test | Known limitations |
 | --- | --- | --- | --- | --- | --- | --- | --- |
