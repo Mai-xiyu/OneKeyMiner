@@ -30,6 +30,10 @@ public class ClientConfig {
     public static void init(File configFile) {
         config = new Configuration(configFile);
         config.load();
+        applySettings();
+    }
+
+    static void applySettings() {
         
         INSTANCE.requireKeyHold.value = config.getBoolean(
             "requireKeyHold", "client", false,
