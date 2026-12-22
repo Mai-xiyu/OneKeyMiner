@@ -27,6 +27,8 @@ tasks.withType(JavaCompile) {
 }
 
 sourceSets.main.java.srcDir file('../shared/src/main/java')
+// FML 1.12.2 looks for the development resource pack beside the discovered mod classes.
+sourceSets.main.output.resourcesDir = sourceSets.main.java.outputDir
 
 def buildInfoDirectory = file("$buildDir/generated/sources/buildInfo")
 task generateBuildInfo {
